@@ -1,0 +1,23 @@
+[Unit]
+Description=PCNator меню на tty1
+After=systemd-user-sessions.service getty-pre.target NetworkManager.service
+Conflicts=getty@tty1.service
+Before=getty.target
+
+[Service]
+Type=idle
+ExecStart=/usr/local/bin/pcnator-launch
+Restart=always
+RestartSec=1
+StandardInput=tty
+StandardOutput=tty
+StandardError=journal
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+WorkingDirectory=/root
+Environment=TERM=linux LANG=bg_BG.UTF-8 LC_ALL=bg_BG.UTF-8 HOME=/root
+
+[Install]
+WantedBy=multi-user.target

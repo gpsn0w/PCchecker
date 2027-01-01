@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+# Български език
+sed -i 's/^# *\(bg_BG.UTF-8\)/\1/' /etc/locale.gen
+locale-gen
+# Менюто тръгва само на tty1 (на tty2-6 има нормален терминал)
+systemctl enable pcnator.service
+systemctl mask getty@tty1.service
+# Без фонови услуги, които не трябват
+systemctl disable clamav-freshclam.service 2>/dev/null || true
+systemctl disable smartmontools.service 2>/dev/null || true
+# База с вируси за работа без интернет (ако сървърите позволят)
+freshclam --quiet --stdout || echo "freshclam: базата не се изтегли, ще се тегли при нужда"
+# Модули за четене на RAM модулите и датчиците
+printf 'ee1004\nspd5118\ncoretemp\nk10temp\ndrivetemp\n' > /etc/modules-load.d/pcnator.conf

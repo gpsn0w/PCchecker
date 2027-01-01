@@ -1,0 +1,74 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Тестове
+        run: go test ./...
+
+      - name: Билд на програмата
+        run: |
+          VER="${GITHUB_REF_NAME}"
+          [ "${GITHUB_REF_TYPE}" = tag ] || VER="dev-${GITHUB_SHA::7}"
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=$VER" -o pcnator ./cmd/pcnator
+          install -m 755 pcnator live/config/includes.chroot/usr/local/bin/pcnator
+
+      - name: Проба на истински Linux (доклад)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq dmidecode smartmontools >/dev/null
+          sudo ./pcnator --report | tee doklad-ci.txt | head -n 80
+
+      - name: Билд на ISO (Debian Live)
+        run: |
+          docker run --rm --privileged -v "$PWD/live:/build" -w /build debian:trixie bash -c '
+            set -e
+            apt-get update -qq
+            apt-get install -y -qq live-build debootstrap squashfs-tools xorriso isolinux syslinux-common \
+              syslinux-utils grub-efi-amd64-bin grub-pc-bin mtools dosfstools cpio wget ca-certificates >/dev/null
+            lb config
+            lb build
+          '
+          ls -la live/*.iso
+          ISO="PCNator-${VER}-amd64.iso"
+          sudo mv live/*.iso "$ISO"
+          sha256sum "$ISO" > "$ISO.sha256"
+          echo "ISO=$ISO" >> "$GITHUB_ENV"
+
+      - name: Качи за сваляне
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ISO }}
+          path: |
+            ${{ env.ISO }}
+            ${{ env.ISO }}.sha256
+            doklad-ci.txt
+            live/build.log
+          retention-days: 14
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.ISO }}
+            ${{ env.ISO }}.sha256
+            internal/app/assets/pochisti-windows.ps1
+            internal/app/assets/POCHISTI-WINDOWS.bat

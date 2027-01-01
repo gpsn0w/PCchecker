@@ -1,0 +1,15 @@
+#!/bin/bash
+# Слага шрифт с кирилица според размера на екрана и пуска менюто.
+W=$(cut -d, -f1 /sys/class/graphics/fb0/virtual_size 2>/dev/null)
+W=${W:-0}
+if   [ "$W" -ge 2500 ]; then F=Uni2-TerminusBold32x16
+elif [ "$W" -ge 1800 ]; then F=Uni2-TerminusBold24x12
+elif [ "$W" -ge 1300 ]; then F=Uni2-TerminusBold20x10
+else                         F=Uni2-Terminus16
+fi
+for f in "/usr/share/consolefonts/$F.psf.gz" /usr/share/consolefonts/Uni2-Terminus16.psf.gz; do
+  [ -f "$f" ] && setfont "$f" 2>/dev/null && break
+done
+kbd_mode -u 2>/dev/null
+printf '\033%%G'   # UTF-8 режим на конзолата
+exec /usr/local/bin/pcnator

@@ -1,0 +1,75 @@
+# Основа
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+sudo
+locales
+console-setup
+kbd
+less
+nano
+bash-completion
+
+# Фърмуер (Wi-Fi, видео, мрежови карти)
+firmware-linux-free
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-realtek
+firmware-iwlwifi
+firmware-atheros
+firmware-brcm80211
+firmware-amd-graphics
+firmware-mediatek
+firmware-intel-graphics
+amd64-microcode
+intel-microcode
+
+# Хардуер
+dmidecode
+pciutils
+usbutils
+lshw
+smartmontools
+nvme-cli
+lm-sensors
+i2c-tools
+efibootmgr
+mokutil
+tpm2-tools
+
+# Диагностика
+stress-ng
+memtester
+
+# Дискове и спасяване
+testdisk
+gddrescue
+ntfs-3g
+exfatprogs
+dosfstools
+e2fsprogs
+btrfs-progs
+xfsprogs
+cryptsetup
+cryptsetup-bin
+parted
+gdisk
+hdparm
+libhivex-bin
+mc
+
+# Почистване
+clamav
+clamav-freshclam
+
+# Мрежа
+network-manager
+wpasupplicant
+iw
+rfkill
+iputils-ping
+nmap
+curl
+ca-certificates
+htop
