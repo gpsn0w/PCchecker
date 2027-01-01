@@ -7,7 +7,8 @@ W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 
 files=()
-for f in /boot/grub/grub.cfg /isolinux/live.cfg /isolinux/menu.cfg /isolinux/isolinux.cfg /isolinux/utilities.cfg; do
+grubcfgs=$(xorriso -indev "$ISO" -find /boot/grub -maxdepth 2 -name '*.cfg' 2>/dev/null | tr -d "'" | grep '^/boot/grub/' || true)
+for f in $grubcfgs /isolinux/live.cfg /isolinux/menu.cfg /isolinux/isolinux.cfg /isolinux/utilities.cfg; do
   if xorriso -osirrox on -indev "$ISO" -extract "$f" "$W$f" >/dev/null 2>&1; then
     files+=("$f")
   fi
@@ -26,6 +27,15 @@ if [ -f "$G" ]; then
     "$G"
   sed -i -E '/^set timeout=/d; /^set default=/d' "$G"
   sed -i '1i set default=0\nset timeout=5' "$G"
+fi
+
+# Класически GRUB: без тема и картинка, бяло на черно, рамка. Шрифтът с кирилица остава (gfxterm).
+for c in "$W"/boot/grub/*.cfg; do
+  [ -f "$c" ] || continue
+  sed -i -E '/set theme=|background_image|insmod png|insmod jpeg|^\s*export theme/d' "$c"
+done
+if [ -f "$G" ]; then
+  sed -i '1i set color_normal=light-gray/black\nset color_highlight=black/light-gray\nset menu_color_normal=light-gray/black\nset menu_color_highlight=black/light-gray' "$G"
   grep -nE "menuentry|submenu|timeout" "$G" | head -20
 fi
 
@@ -38,6 +48,7 @@ for f in "$W"/isolinux/*.cfg; do
     -e 's/Utilities\.\.\./Test na pametta (Memtest86+).../g' \
     -e 's/Memory Diagnostic Tool \(memtest86\+\)/Test na pametta (Memtest86+)/g' \
     -e 's/^timeout 0$/timeout 50/' \
+    -e '/^\s*menu background/d' \
     "$f"
 done
 grep -hE "menu label|^timeout" "$W"/isolinux/*.cfg 2>/dev/null | head -20 || true
