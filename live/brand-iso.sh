@@ -8,7 +8,8 @@ trap 'rm -rf "$W"' EXIT
 
 files=()
 grubcfgs=$(xorriso -indev "$ISO" -find /boot/grub -maxdepth 2 -name '*.cfg' 2>/dev/null | tr -d "'" | grep '^/boot/grub/' || true)
-for f in $grubcfgs /isolinux/live.cfg /isolinux/menu.cfg /isolinux/isolinux.cfg /isolinux/utilities.cfg; do
+sysl=$(xorriso -indev "$ISO" -find /isolinux -maxdepth 1 -name '*.cfg' 2>/dev/null | tr -d "'" | grep '^/isolinux/' || true)
+for f in $grubcfgs $sysl; do
   if xorriso -osirrox on -indev "$ISO" -extract "$f" "$W$f" >/dev/null 2>&1; then
     files+=("$f")
   fi
@@ -49,9 +50,10 @@ for f in "$W"/isolinux/*.cfg; do
     -e 's/Memory Diagnostic Tool \(memtest86\+\)/Test na pametta (Memtest86+)/g' \
     -e 's/^timeout 0$/timeout 50/' \
     -e '/^\s*menu background/d' \
+    -e '/^\s*menu hidden/d' \
     "$f"
 done
-grep -hE "menu label|^timeout" "$W"/isolinux/*.cfg 2>/dev/null | head -20 || true
+for f in "$W"/isolinux/*.cfg; do echo "--- ${f#$W}"; grep -E "label|timeout|background|hidden|^ui|include" "$f" | head -12; done
 
 args=()
 for f in "${files[@]}"; do args+=(-map "$W$f" "$f"); done
