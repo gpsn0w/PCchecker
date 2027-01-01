@@ -54,6 +54,7 @@ jobs:
               syslinux-utils grub-efi-amd64-bin grub-pc-bin mtools dosfstools cpio wget ca-certificates >/dev/null
             lb config
             lb build
+            ./brand-iso.sh live-image-*.hybrid.iso
           '
           ls -la live/*.iso
           ISO="PCchecker-${VER}-${{ matrix.arch }}.iso"
@@ -63,6 +64,7 @@ jobs:
 
       - name: Проба — тръгва ли и показва ли менюто (QEMU)
         run: |
+          sudo apt-get update -qq
           sudo apt-get install -y -qq qemu-system-x86 ovmf imagemagick socat >/dev/null
           KVM=""; [ -w /dev/kvm ] && KVM="-enable-kvm" || { sudo chmod 666 /dev/kvm 2>/dev/null && KVM="-enable-kvm"; }
           if [ "${{ matrix.arch }}" = amd64 ]; then
@@ -79,8 +81,7 @@ jobs:
             -monitor unix:mon.sock,server,nowait -no-reboot &
           QPID=$!
           shot() { echo "screendump $1.ppm" | socat - UNIX-CONNECT:mon.sock >/dev/null; sleep 1; convert "$1.ppm" "$1.png"; }
-          sleep 12; shot 1-zarejdane
-          echo "sendkey ret" | socat - UNIX-CONNECT:mon.sock >/dev/null
+          sleep 8; shot 1-zarejdane
           sleep 100; shot 2-menu
           echo "sendkey 2" | socat - UNIX-CONNECT:mon.sock >/dev/null
           sleep 8; shot 3-bios-suvetnik
