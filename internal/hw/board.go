@@ -297,9 +297,16 @@ func ReadDisks() []Disk {
 	if err := json.Unmarshal([]byte(out), &res); err != nil {
 		return nil
 	}
+	return realDisks(res.Blockdevices)
+}
+
+// realDisks маха неща, които не са истински дискове: флопита (fd0 — VMware
+// и стари платки ги показват), zram, празни четци и мини-устройства под 1 MB.
+func realDisks(all []Disk) []Disk {
 	var disks []Disk
-	for _, d := range res.Blockdevices {
-		if d.Type != "disk" || strings.HasPrefix(d.Name, "zram") || d.Size == 0 {
+	for _, d := range all {
+		if d.Type != "disk" || d.Size < 1<<20 ||
+			strings.HasPrefix(d.Name, "zram") || strings.HasPrefix(d.Name, "fd") {
 			continue
 		}
 		disks = append(disks, d)

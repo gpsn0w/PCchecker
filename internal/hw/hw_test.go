@@ -99,3 +99,18 @@ func TestSmartNVMe(t *testing.T) {
 		t.Fatalf("%+v", h)
 	}
 }
+
+func TestRealDisks(t *testing.T) {
+	in := []Disk{
+		{Name: "fd0", Type: "disk", Size: 4096},
+		{Name: "zram0", Type: "disk", Size: 1 << 30},
+		{Name: "sr0", Type: "rom", Size: 1 << 30},
+		{Name: "sdb", Type: "disk", Size: 0},
+		{Name: "nvme0n1", Type: "disk", Size: 17 << 30},
+		{Name: "sda", Type: "disk", Size: 500 << 30},
+	}
+	got := realDisks(in)
+	if len(got) != 2 || got[0].Name != "nvme0n1" || got[1].Name != "sda" {
+		t.Fatalf("realDisks = %+v", got)
+	}
+}
