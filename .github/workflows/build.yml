@@ -61,6 +61,40 @@ jobs:
           sha256sum "$ISO" > "$ISO.sha256"
           echo "ISO=$ISO" >> "$GITHUB_ENV"
 
+      - name: Проба — тръгва ли и показва ли менюто (QEMU)
+        run: |
+          sudo apt-get install -y -qq qemu-system-x86 ovmf imagemagick socat >/dev/null
+          KVM=""; [ -w /dev/kvm ] && KVM="-enable-kvm" || { sudo chmod 666 /dev/kvm 2>/dev/null && KVM="-enable-kvm"; }
+          if [ "${{ matrix.arch }}" = amd64 ]; then
+            # UEFI със включен Secure Boot (ключовете на Microsoft)
+            cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd vars.fd
+            FW="-machine q35,smm=on -global driver=cfi.pflash01,property=secure,value=on \
+                -drive if=pflash,format=raw,unit=0,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd \
+                -drive if=pflash,format=raw,unit=1,file=vars.fd"
+            Q=qemu-system-x86_64
+          else
+            FW=""; Q=qemu-system-i386
+          fi
+          $Q $KVM $FW -m 2048 -smp 2 -cdrom "$ISO" -boot d -vga std -display none \
+            -monitor unix:mon.sock,server,nowait -no-reboot &
+          QPID=$!
+          shot() { echo "screendump $1.ppm" | socat - UNIX-CONNECT:mon.sock >/dev/null; sleep 1; convert "$1.ppm" "$1.png"; }
+          sleep 12; shot 1-zarejdane
+          echo "sendkey ret" | socat - UNIX-CONNECT:mon.sock >/dev/null
+          sleep 100; shot 2-menu
+          echo "sendkey 2" | socat - UNIX-CONNECT:mon.sock >/dev/null
+          sleep 8; shot 3-bios-suvetnik
+          echo "sendkey ret" | socat - UNIX-CONNECT:mon.sock >/dev/null
+          sleep 10; shot 4-bios-proverka
+          kill $QPID || true
+          mkdir -p snimki && mv *.png snimki/
+
+      - name: Снимки от пробата
+        uses: actions/upload-artifact@v4
+        with:
+          name: snimki-${{ matrix.arch }}
+          path: snimki/
+
       - name: Качи за сваляне
         uses: actions/upload-artifact@v4
         with:

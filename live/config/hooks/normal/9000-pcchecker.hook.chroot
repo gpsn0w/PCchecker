@@ -7,7 +7,7 @@ locale-gen
 systemctl enable pcchecker.service
 systemctl mask getty@tty1.service
 # Без фонови услуги, които не трябват
-systemctl disable clamav-freshclam.service 2>/dev/null || true
+systemctl disable clamav-freshclam.service clamav-freshclam-once.service clamav-freshclam-once.timer 2>/dev/null || true
 systemctl disable smartmontools.service 2>/dev/null || true
 # База с вируси за работа без интернет (ако сървърите позволят)
 freshclam --quiet --stdout || echo "freshclam: базата не се изтегли, ще се тегли при нужда"
