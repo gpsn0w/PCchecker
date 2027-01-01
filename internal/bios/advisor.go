@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gpsn0w/pcnator/internal/hw"
-	"github.com/gpsn0w/pcnator/internal/sys"
+	"github.com/gpsn0w/pcchecker/internal/hw"
+	"github.com/gpsn0w/pcchecker/internal/sys"
 )
 
 // Level е "светофарът" на една проверка.

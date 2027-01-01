@@ -1,11 +1,11 @@
-/pcnator
+/pcchecker
 *.iso
 live/.build/
 live/chroot/
 live/binary/
 live/cache/
 live/build.log
-live/config/includes.chroot/usr/local/bin/pcnator
+live/config/includes.chroot/usr/local/bin/pcchecker
 live/config/binary
 live/config/bootstrap
 live/config/chroot

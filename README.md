@@ -1,4 +1,4 @@
-# PCNator
+# PCchecker
 
 Флашка-инструмент за компютри, **на български**. Пускаш компютъра от флашката и направо се отваря меню — без инсталиране, без да пипа Windows, докато не кажеш.
 
@@ -18,7 +18,7 @@
 
 ## Как се ползва
 
-1. Свали `PCNator-...-amd64.iso` от [Releases](../../releases).
+1. Свали `PCchecker-...-amd64.iso` от [Releases](../../releases).
 2. Запиши го на флашка (поне 2 GB) с [balenaEtcher](https://etcher.balena.io/) или [Rufus](https://rufus.ie/) (в режим DD). Работи и с Ventoy.
 3. Включи компютъра и натисни клавиша за менюто за зареждане (F12, F11, F8 или Esc — зависи от марката) и избери флашката.
 4. Управление: стрелки, Enter, Esc, или номера 1–9.
@@ -26,15 +26,15 @@
 ## Как е направено
 
 - Отдолу е минимален **Debian 13 Live** — само за драйверите. Вижда се само менюто.
-- Менюто е програма на Go (`cmd/pcnator`, `internal/`).
+- Менюто е програма на Go (`cmd/pcchecker`, `internal/`).
 - ISO-то се билдва автоматично в GitHub Actions (`.github/workflows/build.yml`, конфигурация в `live/`).
 
 Локален билд на програмата:
 
 ```bash
-GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o pcnator ./cmd/pcnator
-sudo ./pcnator           # менюто
-sudo ./pcnator --report  # само доклад в терминала
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o pcchecker ./cmd/pcchecker
+sudo ./pcchecker           # менюто
+sudo ./pcchecker --report  # само доклад в терминала
 ```
 
 ---

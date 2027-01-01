@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gpsn0w/pcnator/internal/sys"
+	"github.com/gpsn0w/pcchecker/internal/sys"
 )
 
 // DIMM е един слот за RAM.

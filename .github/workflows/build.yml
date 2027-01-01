@@ -13,6 +13,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            goarch: amd64
+          - arch: i386
+            goarch: "386"
     steps:
       - uses: actions/checkout@v4
 
@@ -28,17 +36,18 @@ jobs:
           VER="${GITHUB_REF_NAME}"
           [ "${GITHUB_REF_TYPE}" = tag ] || VER="dev-${GITHUB_SHA::7}"
           echo "VER=$VER" >> "$GITHUB_ENV"
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=$VER" -o pcnator ./cmd/pcnator
-          install -m 755 pcnator live/config/includes.chroot/usr/local/bin/pcnator
+          CGO_ENABLED=0 GOOS=linux GOARCH=${{ matrix.goarch }} go build -trimpath -ldflags "-s -w -X main.version=$VER" -o pcchecker ./cmd/pcchecker
+          install -m 755 pcchecker live/config/includes.chroot/usr/local/bin/pcchecker
 
       - name: Проба на истински Linux (доклад)
+        if: matrix.arch == 'amd64'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq dmidecode smartmontools >/dev/null
-          sudo ./pcnator --report | tee doklad-ci.txt | head -n 80
+          sudo ./pcchecker --report | tee doklad-ci.txt | head -n 80
 
       - name: Билд на ISO (Debian Live)
         run: |
-          docker run --rm --privileged -v "$PWD/live:/build" -w /build debian:trixie bash -c '
+          docker run --rm --privileged -e PCCHECKER_ARCH=${{ matrix.arch }} -v "$PWD/live:/build" -w /build debian:trixie bash -c '
             set -e
             apt-get update -qq
             apt-get install -y -qq live-build debootstrap squashfs-tools xorriso isolinux syslinux-common \
@@ -47,7 +56,7 @@ jobs:
             lb build
           '
           ls -la live/*.iso
-          ISO="PCNator-${VER}-amd64.iso"
+          ISO="PCchecker-${VER}-${{ matrix.arch }}.iso"
           sudo mv live/*.iso "$ISO"
           sha256sum "$ISO" > "$ISO.sha256"
           echo "ISO=$ISO" >> "$GITHUB_ENV"
@@ -61,6 +70,7 @@ jobs:
             ${{ env.ISO }}.sha256
             doklad-ci.txt
             live/build.log
+          if-no-files-found: ignore
           retention-days: 14
 
       - name: Release
@@ -72,3 +82,9 @@ jobs:
             ${{ env.ISO }}.sha256
             internal/app/assets/pochisti-windows.ps1
             internal/app/assets/POCHISTI-WINDOWS.bat
+          body: |
+            **Кой файл да сваля?**
+            - `PCchecker-...-amd64.iso` — почти всички компютри (64-битови, от ~2008 г. насам). Работи и със Secure Boot.
+            - `PCchecker-...-i386.iso` — само за много стари 32-битови компютри (Pentium 4, Pentium M, Atom нетбуци). Ако amd64 не тръгне на стар компютър — пробвай този.
+
+            Запиши ISO-то на флашка с balenaEtcher или Rufus (режим DD), или го сложи във Ventoy.

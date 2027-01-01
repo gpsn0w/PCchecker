@@ -5,12 +5,12 @@ import (
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/gpsn0w/pcnator/internal/hw"
-	"github.com/gpsn0w/pcnator/internal/sys"
-	"github.com/gpsn0w/pcnator/internal/ui"
+	"github.com/gpsn0w/pcchecker/internal/hw"
+	"github.com/gpsn0w/pcchecker/internal/sys"
+	"github.com/gpsn0w/pcchecker/internal/ui"
 )
 
-// diskPicker показва списък с дискове за избор. skipBoot махa флашката с PCNator.
+// diskPicker показва списък с дискове за избор. skipBoot махa флашката с PCchecker.
 func diskPicker(title, intro string, skipBoot bool, onPick func(hw.Disk) tea.Cmd) ui.Screen {
 	return ui.NewLoadingMenu(title, true, func() ([]ui.Item, string) {
 		boot := hw.BootMedium()

@@ -8,9 +8,9 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/gpsn0w/pcnator/internal/hw"
-	"github.com/gpsn0w/pcnator/internal/sys"
-	"github.com/gpsn0w/pcnator/internal/ui"
+	"github.com/gpsn0w/pcchecker/internal/hw"
+	"github.com/gpsn0w/pcchecker/internal/sys"
+	"github.com/gpsn0w/pcchecker/internal/ui"
 )
 
 func hwMenu() ui.Screen {
@@ -303,7 +303,7 @@ func disksText(w int) string {
 	for _, d := range disks {
 		title := d.Title()
 		if d.Path == boot {
-			title += ui.Dim.Render("  (това е флашката с PCNator)")
+			title += ui.Dim.Render("  (това е флашката с PCchecker)")
 		}
 		b.WriteString(ui.Heading.Render(title) + "\n")
 		if d.Serial != "" {

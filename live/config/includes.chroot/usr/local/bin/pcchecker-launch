@@ -12,4 +12,4 @@ for f in "/usr/share/consolefonts/$F.psf.gz" /usr/share/consolefonts/Uni2-Termin
 done
 kbd_mode -u 2>/dev/null
 printf '\033%%G'   # UTF-8 режим на конзолата
-exec /usr/local/bin/pcnator
+exec /usr/local/bin/pcchecker

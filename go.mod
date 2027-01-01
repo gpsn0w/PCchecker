@@ -1,4 +1,4 @@
-module github.com/gpsn0w/pcnator
+module github.com/gpsn0w/pcchecker
 
 go 1.27.5
 

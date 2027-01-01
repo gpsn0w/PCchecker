@@ -6,9 +6,9 @@ import (
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/gpsn0w/pcnator/internal/bios"
-	"github.com/gpsn0w/pcnator/internal/hw"
-	"github.com/gpsn0w/pcnator/internal/ui"
+	"github.com/gpsn0w/pcchecker/internal/bios"
+	"github.com/gpsn0w/pcchecker/internal/hw"
+	"github.com/gpsn0w/pcchecker/internal/ui"
 )
 
 var filepathGlob = filepath.Glob

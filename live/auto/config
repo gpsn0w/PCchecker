@@ -1,11 +1,20 @@
 #!/bin/sh
+# PCCHECKER_ARCH=amd64 (по подразбиране, Debian 13, Secure Boot) или i386 (стари 32-битови PC, Debian 12)
 set -e
+ARCH="${PCCHECKER_ARCH:-amd64}"
+if [ "$ARCH" = "i386" ]; then
+  DIST=bookworm; FLAVOUR=686; SB=disable
+else
+  DIST=trixie; FLAVOUR=amd64; SB=enable
+fi
 lb config noauto \
-  --distribution trixie \
+  --architecture "$ARCH" \
+  --linux-flavours "$FLAVOUR" \
+  --distribution "$DIST" \
   --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
   --bootloaders "grub-efi,syslinux" \
-  --uefi-secure-boot enable \
+  --uefi-secure-boot "$SB" \
   --debian-installer none \
   --memtest memtest86+ \
   --apt-recommends false \
@@ -13,8 +22,8 @@ lb config noauto \
   --firmware-binary false \
   --security true \
   --updates true \
-  --iso-application "PCNator" \
-  --iso-volume "PCNATOR" \
-  --iso-publisher "PCNator" \
-  --bootappend-live "boot=live components quiet loglevel=3 splash locales=bg_BG.UTF-8 keyboard-layouts=us timezone=Europe/Sofia hostname=pcnator username=user" \
+  --iso-application "PCchecker" \
+  --iso-volume "PCCHECKER" \
+  --iso-publisher "PCchecker" \
+  --bootappend-live "boot=live components quiet loglevel=3 splash locales=bg_BG.UTF-8 keyboard-layouts=us timezone=Europe/Sofia hostname=pcchecker username=user" \
   "${@}"

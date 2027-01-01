@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/gpsn0w/pcnator/internal/sys"
+	"github.com/gpsn0w/pcchecker/internal/sys"
 )
 
 // Health е присъдата за здравето на един диск.

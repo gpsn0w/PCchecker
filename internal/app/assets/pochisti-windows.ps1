@@ -1,4 +1,4 @@
-# PCNator — почистване на Windows 10/11
+# PCchecker — почистване на Windows 10/11
 # Пуска се от "POCHISTI-WINDOWS.bat" (като администратор). Пита за всяка стъпка.
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -18,13 +18,13 @@ if (-not (New-Object Security.Principal.WindowsPrincipal($id)).IsInRole([Securit
     Read-Host "Enter за изход"; exit 1
 }
 
-Write-Host "=== PCNator: почистване на Windows ===" -ForegroundColor Green
+Write-Host "=== PCchecker: почистване на Windows ===" -ForegroundColor Green
 Write-Host "Нищо не се прави без да те питам. Всяка стъпка може да се пропусне."
 
 # 1. Точка за възстановяване
 if (Ask "1. Да направя ли точка за възстановяване (за да можеш да върнеш всичко)? (препоръчително)") {
     Enable-ComputerRestore -Drive "$env:SystemDrive\"
-    Checkpoint-Computer -Description "PCNator преди почистване" -RestorePointType MODIFY_SETTINGS
+    Checkpoint-Computer -Description "PCchecker преди почистване" -RestorePointType MODIFY_SETTINGS
     if ($?) { Ok "Точката е направена." } else { Info "Не стана (Windows позволява 1 точка на 24 часа)." }
 }
 

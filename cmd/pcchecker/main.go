@@ -1,4 +1,4 @@
-// PCNator — bootable инструмент за компютри на български.
+// PCchecker — bootable инструмент за компютри на български.
 package main
 
 import (
@@ -7,8 +7,8 @@ import (
 	"os"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/gpsn0w/pcnator/internal/app"
-	"github.com/gpsn0w/pcnator/internal/ui"
+	"github.com/gpsn0w/pcchecker/internal/app"
+	"github.com/gpsn0w/pcchecker/internal/ui"
 )
 
 var version = "dev"
@@ -20,7 +20,7 @@ func main() {
 	app.Version = version
 
 	if *ver {
-		fmt.Println("PCNator", version)
+		fmt.Println("PCchecker", version)
 		return
 	}
 	if *report {

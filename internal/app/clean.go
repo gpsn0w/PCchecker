@@ -10,9 +10,9 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/gpsn0w/pcnator/internal/hw"
-	"github.com/gpsn0w/pcnator/internal/sys"
-	"github.com/gpsn0w/pcnator/internal/ui"
+	"github.com/gpsn0w/pcchecker/internal/hw"
+	"github.com/gpsn0w/pcchecker/internal/sys"
+	"github.com/gpsn0w/pcchecker/internal/ui"
 )
 
 //go:embed assets/pochisti-windows.ps1
@@ -244,7 +244,7 @@ func placeDebloat(p hw.Disk) tea.Cmd {
 			if u == "Public" || u == "Default" || u == "Default User" || u == "All Users" {
 				continue
 			}
-			target := filepath.Join(d, "PCNator-pochistvane")
+			target := filepath.Join(d, "PCchecker-pochistvane")
 			if err := os.MkdirAll(target, 0o755); err != nil {
 				continue
 			}
@@ -260,7 +260,7 @@ func placeDebloat(p hw.Disk) tea.Cmd {
 		if len(placed) == 0 {
 			return false, "Не намерих потребители в Windows (папка Users\\...\\Desktop)."
 		}
-		return true, "Сложих папка \"PCNator-pochistvane\" на работния плот на: " + strings.Join(placed, ", ") + "\n\n" +
+		return true, "Сложих папка \"PCchecker-pochistvane\" на работния плот на: " + strings.Join(placed, ", ") + "\n\n" +
 			"Какво да направиш:\n  1. Извади флашката и пусни Windows.\n  2. Отвори папката на работния плот.\n" +
 			"  3. Десен бутон на POCHISTI-WINDOWS.bat > Изпълни като администратор.\n  4. Отговаряй с d (да) или n (не) на всеки въпрос.\n\n" +
 			"Първата стъпка прави точка за възстановяване — ако нещо не ти хареса, можеш да върнеш всичко."

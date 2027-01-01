@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gpsn0w/pcnator/internal/sys"
+	"github.com/gpsn0w/pcchecker/internal/sys"
 )
 
 // CPU е статичната информация за процесора.

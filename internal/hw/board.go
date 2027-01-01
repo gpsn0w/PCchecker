@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gpsn0w/pcnator/internal/sys"
+	"github.com/gpsn0w/pcchecker/internal/sys"
 )
 
 // Board е дънната платка, BIOS и самата машина.

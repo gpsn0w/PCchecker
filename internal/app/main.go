@@ -9,10 +9,10 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/gpsn0w/pcnator/internal/bios"
-	"github.com/gpsn0w/pcnator/internal/hw"
-	"github.com/gpsn0w/pcnator/internal/sys"
-	"github.com/gpsn0w/pcnator/internal/ui"
+	"github.com/gpsn0w/pcchecker/internal/bios"
+	"github.com/gpsn0w/pcchecker/internal/hw"
+	"github.com/gpsn0w/pcchecker/internal/sys"
+	"github.com/gpsn0w/pcchecker/internal/ui"
 )
 
 // Version се задава при билд.
@@ -50,7 +50,7 @@ func MainMenu() ui.Screen {
 func Header() string {
 	b := hw.ReadBoard()
 	c := hw.ReadCPU()
-	s := "PCNator " + Version + " — инструмент за компютри"
+	s := "PCchecker " + Version + " — инструмент за компютри"
 	if n := b.Name(); n != "" {
 		s += "   |   " + n
 	}
@@ -92,7 +92,7 @@ func PlainReport() string {
 		b.WriteString(ansiRe.ReplaceAllString(body, ""))
 		b.WriteString("\n")
 	}
-	b.WriteString("PCNator " + Version + " — доклад от " + time.Now().Format("02.01.2006 15:04") + "\n")
+	b.WriteString("PCchecker " + Version + " — доклад от " + time.Now().Format("02.01.2006 15:04") + "\n")
 	sec("ОБОБЩЕНИЕ", summaryText(100))
 	sec("ПРОЦЕСОР", cpuText(hw.ReadCPU(), 0, 100))
 	sec("RAM", memText(100))
@@ -118,7 +118,7 @@ func reportMenu() ui.Screen {
 				continue
 			}
 			label := fmt.Sprintf("Запиши на %-12s %9s  %-6s %s", p.Path, sys.HumanBytes(p.Size), p.FSType, partDesc(p))
-			items = append(items, ui.Item{Label: label, Desc: "Записва файл pcnator-doklad-....txt в основната папка на този дял.",
+			items = append(items, ui.Item{Label: label, Desc: "Записва файл pcchecker-doklad-....txt в основната папка на този дял.",
 				Action: func() tea.Cmd { return ui.Async("Доклад", func() (bool, string) { return saveReport(p) }) }})
 		}
 		return items, "Къде да запиша доклада? (включи флашка, ако искаш на нея)"
@@ -134,7 +134,7 @@ func saveReport(p hw.Disk) (bool, string) {
 	if err != nil {
 		return false, err.Error()
 	}
-	name := "pcnator-doklad-" + safeName(hw.ReadBoard().Name()) + "-" + time.Now().Format("20060102-1504") + ".txt"
+	name := "pcchecker-doklad-" + safeName(hw.ReadBoard().Name()) + "-" + time.Now().Format("20060102-1504") + ".txt"
 	path := filepath.Join(dir, name)
 	txt := strings.ReplaceAll(PlainReport(), "\n", "\r\n") // да се чете добре и в Notepad
 	if err := os.WriteFile(path, []byte("\ufeff"+txt), 0o644); err != nil {

@@ -20,8 +20,10 @@ firmware-iwlwifi
 firmware-atheros
 firmware-brcm80211
 firmware-amd-graphics
+#if DISTRIBUTION trixie
 firmware-mediatek
 firmware-intel-graphics
+#endif
 amd64-microcode
 intel-microcode
 
