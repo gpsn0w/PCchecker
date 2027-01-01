@@ -46,7 +46,7 @@ for f in "$W"/isolinux/*.cfg; do
   sed -i -E \
     -e 's/Live system \(([a-z0-9-]+) fail-safe mode\)/PCchecker - bezopasen rejim/g' \
     -e 's/Live system \(([a-z0-9-]+)\)/PCchecker - start/g' \
-    -e 's/Utilities\.\.\./Test na pametta (Memtest86+).../g' \
+    -e 's/Utilities(\.\.\.)?/Test na pametta (Memtest86+)/g' \
     -e 's/Memory Diagnostic Tool \(memtest86\+\)/Test na pametta (Memtest86+)/g' \
     -e 's/^timeout 0$/timeout 50/' \
     -e '/^\s*menu background/d' \
